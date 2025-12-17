@@ -1,0 +1,1043 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Australian importer specialising in pre-2000 American cars. Paperwork, shipping and compliance handled. You get the keys." />
+  <title>DOWNUNDER CUSTOMS &amp; IMPORTS — Yank Tanks, Done Proper</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{
+      --bg:#0b0d10;
+      --panel:#10141a;
+      --panel2:#0f1217;
+      --text:#e7eaee;
+      --muted:#a8b0bb;
+      --line:rgba(255,255,255,.08);
+      --accent:#d19a2a; /* warm, gritty */
+      --accent2:#b13b2e; /* rusty */
+      --good:#2db36f;
+      --shadow: 0 16px 48px rgba(0,0,0,.55);
+      --radius: 18px;
+      --radius2: 12px;
+      --max: 1120px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+
+    /* Base */
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: var(--sans);
+      color: var(--text);
+      background:
+        radial-gradient(1200px 700px at 20% -10%, rgba(209,154,42,.18), transparent 65%),
+        radial-gradient(900px 600px at 90% 0%, rgba(177,59,46,.14), transparent 60%),
+        linear-gradient(180deg, var(--bg), #06070a 90%);
+      letter-spacing:.2px;
+    }
+
+    a{color:inherit; text-decoration:none}
+    .wrap{max-width:var(--max); margin:0 auto; padding: 0 18px}
+
+    /* Utility */
+    .badge{
+      display:inline-flex; align-items:center; gap:10px;
+      padding:10px 12px;
+      border:1px solid var(--line);
+      border-radius:999px;
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      box-shadow: 0 10px 26px rgba(0,0,0,.35);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .dot{width:10px;height:10px;border-radius:50%;background:var(--accent); box-shadow:0 0 0 4px rgba(209,154,42,.15)}
+
+    /* Header */
+    header{
+      position:sticky; top:0; z-index:50;
+      backdrop-filter: blur(10px);
+      background: linear-gradient(180deg, rgba(10,12,16,.86), rgba(10,12,16,.62));
+      border-bottom:1px solid var(--line);
+    }
+    .header-inner{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:14px;
+      padding: 14px 0;
+    }
+
+    .brand{
+      display:flex; align-items:center; gap:12px;
+      min-width: 0;
+    }
+    .logo{
+      width:46px; height:46px;
+      border-radius: 12px;
+      border:1px solid var(--line);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)),
+        repeating-linear-gradient(45deg, rgba(209,154,42,.2), rgba(209,154,42,.2) 6px, rgba(0,0,0,0) 6px, rgba(0,0,0,0) 12px);
+      box-shadow: var(--shadow);
+      position:relative;
+      overflow:hidden;
+      flex: 0 0 auto;
+    }
+    .logo::after{
+      content:"";
+      position:absolute; inset:-2px;
+      background: radial-gradient(220px 120px at 30% 0%, rgba(255,255,255,.14), transparent 60%);
+      pointer-events:none;
+    }
+    .brand h1{
+      margin:0;
+      font-size: 14px;
+      line-height:1.15;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      white-space: nowrap;
+      overflow:hidden;
+      text-overflow: ellipsis;
+    }
+    .brand h1 span{
+      display:block;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing:.6px;
+      font-family: var(--mono);
+      text-transform:none;
+    }
+
+    nav{
+      display:flex; align-items:center; gap:8px;
+      flex-wrap: wrap;
+      justify-content:flex-end;
+    }
+    nav a{
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: .6px;
+      text-transform: uppercase;
+      transition: .18s ease;
+      background: transparent;
+    }
+    nav a:hover{color: var(--text); border-color: var(--line); background: rgba(255,255,255,.03)}
+    nav a.active{color: var(--text); border-color: rgba(209,154,42,.35); background: rgba(209,154,42,.09)}
+
+    .menu-btn{
+      display:none;
+      align-items:center;
+      gap:10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12px;
+      cursor:pointer;
+    }
+    .menu-lines{width:18px;height:12px;display:grid;gap:3px}
+    .menu-lines span{height:2px;background:var(--text);opacity:.85;border-radius:999px}
+
+    /* Hero */
+    .hero{
+      padding: 34px 0 26px;
+    }
+    .hero-grid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .hero-card{
+      border:1px solid var(--line);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      position:relative;
+      overflow:hidden;
+    }
+    .hero-card::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background:
+        radial-gradient(620px 280px at 20% 0%, rgba(209,154,42,.18), transparent 55%),
+        radial-gradient(520px 260px at 100% 30%, rgba(177,59,46,.15), transparent 55%);
+      pointer-events:none;
+    }
+    .hero-card > *{position:relative}
+
+    .kicker{
+      display:flex; align-items:center; gap:10px;
+      margin-bottom: 14px;
+    }
+    .kicker strong{color: var(--text); font-family:var(--mono); font-size:12px; text-transform:uppercase; letter-spacing:.7px}
+
+    .hero h2{
+      margin: 0 0 12px;
+      font-size: clamp(22px, 3vw, 36px);
+      line-height: 1.06;
+      text-transform: uppercase;
+      letter-spacing: .9px;
+    }
+    .hero p{
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height:1.6;
+      max-width: 60ch;
+    }
+
+    .cta-row{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top: 14px}
+    .btn{
+      border:none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: var(--mono);
+      letter-spacing:.6px;
+      text-transform: uppercase;
+      font-size: 12px;
+      cursor:pointer;
+      transition: .18s ease;
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      white-space:nowrap;
+    }
+    .btn.primary{
+      background: linear-gradient(180deg, rgba(209,154,42,1), rgba(209,154,42,.86));
+      color: #151515;
+      box-shadow: 0 12px 28px rgba(209,154,42,.18);
+    }
+    .btn.primary:hover{transform: translateY(-1px); filter:saturate(1.05)}
+    .btn.ghost{
+      background: rgba(255,255,255,.03);
+      border:1px solid var(--line);
+      color: var(--text);
+    }
+    .btn.ghost:hover{transform: translateY(-1px); border-color: rgba(255,255,255,.14)}
+
+    .hero-side{
+      display:grid;
+      gap: 12px;
+      align-content: start;
+    }
+    .side-box{
+      border:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+      border-radius: var(--radius2);
+      padding: 14px;
+    }
+    .side-box h3{margin: 0 0 8px; font-size: 13px; font-family: var(--mono); text-transform:uppercase; letter-spacing:.6px}
+    .side-box p{margin: 0; color: var(--muted); font-size: 13px; line-height:1.55}
+    .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top: 10px}
+    .chip{font-family:var(--mono); font-size:12px; color: var(--text); border:1px solid var(--line); background: rgba(0,0,0,.18); padding:8px 10px; border-radius:999px}
+
+    /* Sections */
+    section{padding: 18px 0}
+    .section-title{
+      display:flex; align-items:flex-end; justify-content:space-between;
+      gap: 12px;
+      margin: 10px 0 14px;
+    }
+    .section-title h3{
+      margin:0;
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+    }
+    .section-title span{
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    /* Featured */
+    .featured{
+      border:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .featured-grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+    }
+    .img-box{
+      min-height: 260px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.01)),
+        repeating-linear-gradient(135deg, rgba(255,255,255,.06), rgba(255,255,255,.06) 10px, rgba(0,0,0,0) 10px, rgba(0,0,0,0) 20px);
+      border-right:1px solid var(--line);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding: 18px;
+      position:relative;
+    }
+    .img-box .ph{
+      text-align:center;
+      width:min(420px, 100%);
+      border:1px dashed rgba(255,255,255,.2);
+      border-radius: 14px;
+      padding: 18px 14px;
+      color: var(--muted);
+      font-family: var(--mono);
+      background: rgba(0,0,0,.2);
+    }
+    .img-box .ph strong{display:block; color: var(--text); margin-bottom:6px; letter-spacing:.6px}
+
+    .feat-body{padding: 18px}
+    .feat-top{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom: 12px}
+
+    .vehicle{
+      display:flex; flex-direction:column; gap:6px;
+    }
+    .vehicle h4{margin:0; font-size: 18px; text-transform:uppercase; letter-spacing:.7px}
+    .vehicle small{color: var(--muted); font-family: var(--mono)}
+
+    .price{
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      border-radius: 14px;
+      padding: 12px;
+      min-width: 200px;
+    }
+    .price-row{display:flex; justify-content:space-between; gap:10px; font-family: var(--mono); font-size: 12px; color: var(--muted)}
+    .price-row strong{color: var(--text); font-size: 13px}
+
+    .counter{
+      margin-top: 12px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      border: 1px solid rgba(209,154,42,.35);
+      background: rgba(209,154,42,.08);
+      border-radius: 14px;
+      padding: 12px;
+      font-family: var(--mono);
+    }
+    .counter .label{color: var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.6px}
+    .counter .days{font-size: 18px; font-weight:800; letter-spacing:.5px}
+
+    .meta{
+      margin-top: 14px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .meta .box{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .meta .box span{display:block; color: var(--muted); font-family: var(--mono); font-size: 12px; text-transform:uppercase; letter-spacing:.6px}
+    .meta .box strong{display:block; margin-top: 6px; font-size: 13px}
+
+    /* Why Us */
+    .why{
+      border:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      position:relative;
+      overflow:hidden;
+    }
+    .why::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background: radial-gradient(560px 220px at 10% 10%, rgba(255,255,255,.06), transparent 60%);
+      pointer-events:none;
+    }
+    .why > *{position:relative}
+
+    .why-grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .why p{margin: 0; color: var(--muted); line-height:1.65}
+
+    .bullet{
+      border:1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(0,0,0,.18);
+      padding: 12px;
+      display:flex;
+      gap: 12px;
+      align-items:flex-start;
+    }
+    .bullet .ico{
+      width: 34px; height: 34px;
+      border-radius: 12px;
+      background: rgba(209,154,42,.14);
+      border: 1px solid rgba(209,154,42,.35);
+      display:grid; place-items:center;
+      font-family: var(--mono);
+      font-weight:800;
+      color: var(--accent);
+      flex: 0 0 auto;
+    }
+    .bullet strong{display:block; font-family: var(--mono); text-transform:uppercase; letter-spacing:.6px; font-size:12px}
+    .bullet span{display:block; margin-top:6px; color: var(--muted); font-size: 13px; line-height:1.55}
+
+    /* Contact */
+    .contact{
+      border:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .contact-grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .contact-aside{
+      padding: 18px;
+      border-right: 1px solid var(--line);
+      background:
+        radial-gradient(520px 240px at 20% 0%, rgba(209,154,42,.16), transparent 60%),
+        radial-gradient(520px 240px at 90% 10%, rgba(177,59,46,.12), transparent 60%),
+        linear-gradient(180deg, rgba(0,0,0,.18), rgba(0,0,0,.05));
+    }
+    .contact-aside h4{margin: 0 0 10px; text-transform:uppercase; letter-spacing:.8px}
+    .contact-aside p{margin:0 0 12px; color: var(--muted); line-height:1.65}
+    .contact-aside .mini{
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.2);
+      border-radius: 14px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    form{padding: 18px}
+    .fields{display:grid; grid-template-columns: 1fr 1fr; gap: 12px}
+    .field{display:flex; flex-direction:column; gap: 8px}
+    label{font-family: var(--mono); font-size: 12px; color: var(--muted); text-transform:uppercase; letter-spacing:.6px}
+    input, select, textarea{
+      width:100%;
+      padding: 12px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,.22);
+      color: var(--text);
+      outline:none;
+      font-family: var(--sans);
+      font-size: 14px;
+      transition: .18s ease;
+    }
+    textarea{min-height: 110px; resize: vertical}
+    input:focus, select:focus, textarea:focus{border-color: rgba(209,154,42,.45); box-shadow: 0 0 0 4px rgba(209,154,42,.12)}
+
+    .form-actions{display:flex; gap: 10px; flex-wrap:wrap; align-items:center; margin-top: 12px}
+    .hint{color: var(--muted); font-family: var(--mono); font-size: 12px}
+    .toast{
+      display:none;
+      margin-top: 10px;
+      border: 1px solid rgba(45,179,111,.35);
+      background: rgba(45,179,111,.08);
+      border-radius: 14px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+    }
+    .toast.show{display:block}
+
+    /* Footer */
+    footer{
+      margin-top: 18px;
+      border-top:1px solid var(--line);
+      padding: 18px 0 22px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    /* Responsive */
+    @media (max-width: 920px){
+      .hero-grid{grid-template-columns: 1fr}
+      .featured-grid{grid-template-columns: 1fr}
+      .img-box{border-right:none; border-bottom:1px solid var(--line)}
+      .contact-grid{grid-template-columns: 1fr}
+      .contact-aside{border-right:none; border-bottom:1px solid var(--line)}
+    }
+
+    @media (max-width: 720px){
+      nav{display:none; width:100%}
+      nav.open{display:flex}
+      nav a{flex: 1 1 auto; text-align:center}
+      .menu-btn{display:inline-flex}
+      .header-inner{flex-wrap:wrap}
+      .fields{grid-template-columns: 1fr}
+      .why-grid{grid-template-columns: 1fr}
+      .meta{grid-template-columns: 1fr}
+      .price{min-width: 0}
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="wrap header-inner">
+    <a class="brand" href="#home" aria-label="Downunder Customs & Imports Home">
+      <div class="logo" aria-hidden="true"></div>
+      <h1>
+        DOWNUNDER CUSTOMS &amp; IMPORTS
+        <span>Yank Tanks, Done Proper</span>
+      </h1>
+    </a>
+
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="topNav">
+      <span class="menu-lines" aria-hidden="true"><span></span><span></span><span></span></span>
+      MENU
+    </button>
+
+    <nav id="topNav" aria-label="Primary">
+      <a class="active" href="#home">HOME</a>
+      <a href="#shipment">CURRENT SHIPMENT</a>
+      <a href="#guide">BUYING GUIDE</a>
+      <a href="#compliance">COMPLIANCE</a>
+      <a href="#contact">CONTACT</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="wrap hero-grid">
+      <div class="hero-card">
+        <div class="kicker">
+          <span class="dot" aria-hidden="true"></span>
+          <strong>Pre‑2000 American Imports • Australia</strong>
+          <span class="badge" title="Built for straight talk">
+            <span aria-hidden="true">⚙︎</span> No fluff. Just results.
+          </span>
+        </div>
+
+        <h2>
+          We find the cleanest pre‑2000 American muscle, trucks, and cruisers.
+        </h2>
+        <p>
+          We handle the paperwork, shipping, and compliance. You get the keys in Sydney, Melbourne, or Brisbane.
+        </p>
+
+        <div class="cta-row">
+          <a class="btn primary" href="#featured">
+            <span aria-hidden="true">🔧</span> See Featured Import
+          </a>
+          <a class="btn ghost" href="#contact">
+            <span aria-hidden="true">📞</span> Get a Straight Quote
+          </a>
+          <span class="badge" title="Quick facts">
+            <span aria-hidden="true">🧰</span> Newcastle, NSW • Since 2008
+          </span>
+        </div>
+      </div>
+
+      <div class="hero-side">
+        <div class="side-box">
+          <h3>What we actually do</h3>
+          <p>
+            Source. Verify titles. Ship it. Sort compliance. No mucking about.
+          </p>
+          <div class="chips" aria-label="Services">
+            <span class="chip">Title Checks</span>
+            <span class="chip">Freight &amp; Insurance</span>
+            <span class="chip">Compliance Plan</span>
+            <span class="chip">Delivery Options</span>
+          </div>
+        </div>
+
+        <div class="side-box">
+          <h3>Where we hunt</h3>
+          <p>
+            Mates on the ground in Texas, Florida, and California — sending the good oil on clean rigs.
+          </p>
+        </div>
+
+        <div class="side-box">
+          <h3>Pre‑2000 focus</h3>
+          <p>
+            Old-school steel. Less electronics. More character. If it’s tidy and legal, we’ll bring it.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED IMPORT -->
+  <section id="featured">
+    <div class="wrap">
+      <div class="section-title">
+        <h3>Featured Import</h3>
+        <span>One rig. One clear story. No surprises.</span>
+      </div>
+
+      <div class="featured" role="region" aria-label="Featured Import">
+        <div class="featured-grid">
+          <div class="img-box" aria-label="Image placeholder">
+            <img id="featuredImg" alt="Featured import" style="display:none; width:100%; height:100%; object-fit:cover; position:absolute; inset:0;" />
+            <div class="ph">
+              <strong>IMAGE PLACEHOLDER</strong>
+              Drop a photo here later — preferably dusty, not glossy.
+            </div>
+          </div>
+
+          <div class="feat-body">
+            <div class="feat-top">
+              <div class="vehicle">
+                <h4 id="carTitle">1996 Ford F‑100 (Example)</h4>
+                <small>Make/Model/Year: <strong>Ford • F‑100 • 1996</strong></small>
+              </div>
+
+              <div class="price" aria-label="Pricing">
+                <div class="price-row">
+                  <span>Original US Price</span>
+                  <strong id="usdPrice">USD $18,500</strong>
+                </div>
+                <div class="price-row" style="margin-top:8px">
+                  <span>AUD Converted</span>
+                  <strong id="audPrice">AUD $28,450</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="counter" aria-live="polite" aria-label="Days until it docks">
+              <div>
+                <div class="label">Days until it docks</div>
+                <div class="hint">(Live counter — updates daily)</div>
+              </div>
+              <div class="days" id="dockDays">—</div>
+            </div>
+
+            <div class="meta">
+              <div class="box">
+                <span>Port ETA (example)</span>
+                <strong id="etaDate">—</strong>
+              </div>
+              <div class="box">
+                <span>Landing options</span>
+                <strong>Sydney • Melbourne • Brisbane</strong>
+              </div>
+              <div class="box">
+                <span>Paperwork</span>
+                <strong>Handled end‑to‑end</strong>
+              </div>
+              <div class="box">
+                <span>Compliance</span>
+                <strong>Planned &amp; documented</strong>
+              </div>
+            </div>
+
+            <div class="cta-row" style="margin-top:14px">
+              <a class="btn primary" href="#contact"><span aria-hidden="true">🧾</span> Ask About This Import</a>
+              <a class="btn ghost" href="#shipment"><span aria-hidden="true">🚢</span> See Current Shipment</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- WHY US -->
+  <section id="compliance">
+    <div class="wrap">
+      <div class="section-title">
+        <h3>Why Us</h3>
+        <span>Old hands. Proper process.</span>
+      </div>
+
+      <div class="why">
+        <p>
+          <strong style="color:var(--text)">No mucking about.</strong> We’ve got mates in Texas, Florida, and California sending us the good oil on clean titles.
+          If a rig’s dodgy, we walk. If it’s tidy, we document it, ship it, and sort the compliance so you’re not stuck with a headache.
+        </p>
+
+        <div class="why-grid" aria-label="Reasons">
+          <div class="bullet">
+            <div class="ico" aria-hidden="true">01</div>
+            <div>
+              <strong>We check the boring stuff</strong>
+              <span>Titles, VINs, paperwork trails — so you don’t end up paying for someone else’s mess.</span>
+            </div>
+          </div>
+          <div class="bullet">
+            <div class="ico" aria-hidden="true">02</div>
+            <div>
+              <strong>Shipping handled</strong>
+              <span>Freight, insurance, port logistics — we line it up and keep you posted like a grown-up.</span>
+            </div>
+          </div>
+          <div class="bullet">
+            <div class="ico" aria-hidden="true">03</div>
+            <div>
+              <strong>Compliance plan upfront</strong>
+              <span>No mystery costs. You’ll know what needs doing before it lands.</span>
+            </div>
+          </div>
+          <div class="bullet">
+            <div class="ico" aria-hidden="true">04</div>
+            <div>
+              <strong>Mechanic-grade honesty</strong>
+              <span>If it’s rough, we say so. If it’s clean, you’ll get the proof, not a sales pitch.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-top:16px" id="shipment">
+        <h3>Current Shipment</h3>
+        <span>Live feed — rigs currently on the water.</span>
+      </div>
+
+      <div class="why" aria-label="Current shipment list">
+        <p>
+          Below is what’s marked <strong style="color:var(--text)">on_water</strong> right now. If the internet’s down or Supabase is having a whinge, you’ll see a clear message instead.
+        </p>
+        <div id="shipmentNotice" class="bullet" style="margin-top:12px">
+          <div class="ico" aria-hidden="true">⛴</div>
+          <div>
+            <strong>Status</strong>
+            <span>Loading shipment…</span>
+          </div>
+        </div>
+        <div id="shipmentList" class="why-grid" style="margin-top:12px"></div>
+      </div>
+
+      <div class="why" id="guide">
+        <p>
+          <strong style="color:var(--text)">Buying Guide (quick &amp; dirty):</strong> Pick the model, set a hard budget, and decide what you’ll tolerate.
+          Rust? Walk. Sketchy title? Walk. Fresh paint hiding sins? We inspect.
+        </p>
+        <div class="why-grid">
+          <div class="bullet">
+            <div class="ico" aria-hidden="true">A</div>
+            <div>
+              <strong>Tell us what you want</strong>
+              <span>Must‑haves, nice‑to‑haves, and your budget ceiling.</span>
+            </div>
+          </div>
+          <div class="bullet">
+            <div class="ico" aria-hidden="true">B</div>
+            <div>
+              <strong>We source &amp; verify</strong>
+              <span>Clean title check, seller sanity check, and condition reality check.</span>
+            </div>
+          </div>
+          <div class="bullet">
+            <div class="ico" aria-hidden="true">C</div>
+            <div>
+              <strong>We ship it</strong>
+              <span>Bookings, paperwork, insurance — tracked and documented.</span>
+            </div>
+          </div>
+          <div class="bullet">
+            <div class="ico" aria-hidden="true">D</div>
+            <div>
+              <strong>We sort compliance</strong>
+              <span>Plan it, execute it, and hand over a rig you can actually register.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="wrap">
+      <div class="section-title">
+        <h3>Contact</h3>
+        <span>Tell us what you’re chasing. We’ll tell you what it’ll take.</span>
+      </div>
+
+      <div class="contact" role="region" aria-label="Contact form">
+        <div class="contact-grid">
+          <aside class="contact-aside">
+            <h4>Don’t overthink it.</h4>
+            <p>
+              If you know the model, start there. If you don’t, tell us what vibe you want and your max spend.
+              We’ll pull options that make sense.
+            </p>
+            <div class="mini">
+              <div><strong style="color:var(--text)">Straight talk policy:</strong></div>
+              <div style="margin-top:8px">We’ll call out rust, sketchy history, and hidden costs before you’re committed.</div>
+            </div>
+          </aside>
+
+          <form id="contactForm" novalidate>
+            <div class="fields">
+              <div class="field">
+                <label for="name">Name</label>
+                <input id="name" name="name" type="text" autocomplete="name" placeholder="Your name" required />
+              </div>
+              <div class="field">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+              </div>
+              <div class="field" style="grid-column:1/-1">
+                <label for="chasing">What yer chasing?</label>
+                <select id="chasing" name="chasing" required>
+                  <option value="" selected disabled>Select one</option>
+                  <option>Mustang</option>
+                  <option>F-100</option>
+                  <option>Corvette</option>
+                  <option>Chevy Truck</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="field" style="grid-column:1/-1">
+                <label for="msg">Details</label>
+                <textarea id="msg" name="msg" placeholder="Year range, budget, manual/auto, any deal-breakers..." required></textarea>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn primary" type="submit"><span aria-hidden="true">🛠️</span> Send it</button>
+              <button class="btn ghost" type="button" id="resetBtn"><span aria-hidden="true">↺</span> Reset</button>
+              <span class="hint">We’ll get back to you with next steps — no spam, no nonsense.</span>
+            </div>
+
+            <div class="toast" id="toast" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    Based in Newcastle, NSW. Dealing in American steel since 2008.
+  </div>
+</footer>
+
+<script>
+  // --- Supabase + Rugged JS: nav toggle, active links, featured import, shipment feed, form UX ---
+
+  // Supabase config (publishable key is safe for browser use)
+  const SUPABASE_URL = "https://bzaeeojqdnyybdalwkrt.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_vtBRUNLp6ZQLLm8l-mgv8w_5q3fXc5G";
+
+  // If the Supabase library fails to load (offline), this stays null and we fail gracefully.
+  const supabase = (window.supabase && window.supabase.createClient)
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+    : null;
+
+  // Helper: safe text
+  const $ = (id) => document.getElementById(id);
+  function setText(id, text){ const el = $(id); if (el) el.textContent = text; }
+  function money(n, c){
+    const num = Number(n);
+    if (!Number.isFinite(num)) return "—";
+    return `${c} $${num.toLocaleString("en-AU")}`;
+  }
+
+  async function loadFeaturedCar(){
+    // Fallback if offline / library missing
+    if (!supabase) {
+      setText("carTitle", "Featured import unavailable (offline)");
+      setText("usdPrice", "USD —");
+      setText("audPrice", "AUD —");
+      setText("etaDate", "—");
+      setText("dockDays", "—");
+      return;
+    }
+
+    try {
+      const { data, error } = await supabase
+        .from("cars")
+        .select("make, model, year, us_price, aud_price, arrival_date, images")
+        .eq("featured", true)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (error) throw error;
+
+      if (!data) {
+        setText("carTitle", "No featured import set yet");
+        setText("usdPrice", "USD —");
+        setText("audPrice", "AUD —");
+        setText("etaDate", "—");
+        setText("dockDays", "—");
+        return;
+      }
+
+      setText("carTitle", `${data.year} ${data.make} ${data.model}`);
+      setText("usdPrice", money(data.us_price, "USD"));
+      setText("audPrice", money(data.aud_price, "AUD"));
+
+      // Image (optional)
+      const img = $("featuredImg");
+      const ph = img?.nextElementSibling; // .ph placeholder
+      const url = Array.isArray(data.images) ? data.images[0] : null;
+      if (img && url) {
+        img.src = url;
+        img.style.display = "block";
+        if (ph) ph.style.display = "none";
+      } else {
+        if (img) img.style.display = "none";
+        if (ph) ph.style.display = "block";
+      }
+
+      // Countdown to arrival_date
+      if (data.arrival_date) {
+        const eta = new Date(String(data.arrival_date) + "T00:00:00");
+        const fmt = new Intl.DateTimeFormat("en-AU", { weekday: "short", year: "numeric", month: "short", day: "2-digit" });
+        setText("etaDate", fmt.format(eta));
+
+        const now = new Date();
+        const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const end = new Date(eta.getFullYear(), eta.getMonth(), eta.getDate());
+        const diffMs = end - start;
+        const days = Math.max(0, Math.round(diffMs / (1000*60*60*24)));
+        setText("dockDays", days + (days === 1 ? " day" : " days"));
+      } else {
+        setText("etaDate", "—");
+        setText("dockDays", "—");
+      }
+    } catch (e) {
+      console.warn("Featured import load failed:", e);
+      setText("carTitle", "Featured import unavailable (no internet)" );
+      setText("usdPrice", "USD —");
+      setText("audPrice", "AUD —");
+      setText("etaDate", "—");
+      setText("dockDays", "—");
+    }
+  }
+
+  function shipmentCard(car){
+    const year = car.year ?? "";
+    const make = car.make ?? "";
+    const model = car.model ?? "";
+    const status = car.shipping_status ?? "—";
+    const eta = car.arrival_date ? new Date(String(car.arrival_date) + "T00:00:00") : null;
+    const etaTxt = eta ? new Intl.DateTimeFormat("en-AU", { year: "numeric", month: "short", day: "2-digit" }).format(eta) : "—";
+    const aud = (car.aud_price != null) ? money(car.aud_price, "AUD") : "AUD —";
+
+    return `
+      <div class="bullet">
+        <div class="ico" aria-hidden="true">🚚</div>
+        <div>
+          <strong>${year} ${make} ${model}</strong>
+          <span>Status: ${status} • ETA: ${etaTxt} • ${aud}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  async function loadCurrentShipment(){
+    const notice = $("shipmentNotice");
+    const list = $("shipmentList");
+    if (!notice || !list) return;
+
+    // Offline / library missing
+    if (!supabase) {
+      notice.querySelector("span").textContent = "Offline — can’t load live shipment.";
+      list.innerHTML = "";
+      return;
+    }
+
+    try {
+      const { data, error } = await supabase
+        .from("cars")
+        .select("id, make, model, year, aud_price, shipping_status, arrival_date")
+        .eq("shipping_status", "on_water")
+        .order("arrival_date", { ascending: true });
+
+      if (error) throw error;
+
+      if (!data || data.length === 0) {
+        notice.querySelector("span").textContent = "No cars currently marked on_water.";
+        list.innerHTML = "";
+        return;
+      }
+
+      notice.querySelector("span").textContent = `Loaded ${data.length} rig${data.length === 1 ? "" : "s"} on the water.`;
+      list.innerHTML = data.map(shipmentCard).join("");
+    } catch (e) {
+      console.warn("Shipment load failed:", e);
+      notice.querySelector("span").textContent = "Can’t load shipment (no internet / service issue).";
+      list.innerHTML = "";
+    }
+  }
+
+  // Kick off data loads early
+  loadFeaturedCar();
+  loadCurrentShipment();
+
+  // Keep the dock countdown reasonably fresh (and re-check featured occasionally)
+  setInterval(() => {
+    loadFeaturedCar();
+    loadCurrentShipment();
+  }, 1000 * 60 * 10);
+
+  // ---- existing site JS below ----
+
+  (function(){
+    const menuBtn = document.getElementById('menuBtn');
+    const nav = document.getElementById('topNav');
+
+    menuBtn.addEventListener('click', () => {
+      const isOpen = nav.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    // Close nav on click (mobile)
+    nav.addEventListener('click', (e) => {
+      const a = e.target.closest('a');
+      if(!a) return;
+      nav.classList.remove('open');
+      menuBtn.setAttribute('aria-expanded', 'false');
+    });
+
+    // Active link on scroll
+    const links = Array.from(nav.querySelectorAll('a'));
+    const sections = links
+      .map(a => document.querySelector(a.getAttribute('href')))
+      .filter(Boolean);
+
+    const setActive = () => {
+      const y = window.scrollY + 120;
+      let idx = 0;
+      for (let i = 0; i < sections.length; i++) {
+        const s = sections[i];
+        if (s.offsetTop <= y) idx = i;
+      }
+      links.forEach(l => l.classList.remove('active'));
+      if (links[idx]) links[idx].classList.add('active');
+    };
+
+    window.addEventListener('scroll', setActive, { passive: true });
+    window.addEventListener('resize', setActive);
+    setActive();
+})();
+</script>
+
+</body>
+</html>

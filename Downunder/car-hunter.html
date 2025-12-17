@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Car Hunter — tell us what you're chasing, get rough-as-guts import guidance." />
+  <title>Car Hunter — Downunder Customs & Imports</title>
+
+  <!-- Supabase JS (required) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root{
+      --bg:#0b0d10;
+      --panel:#10141a;
+      --panel2:#0f1217;
+      --text:#e7eaee;
+      --muted:#a8b0bb;
+      --line:rgba(255,255,255,.08);
+      --accent:#d19a2a;
+      --bad:#b13b2e;
+      --good:#2db36f;
+      --shadow: 0 16px 48px rgba(0,0,0,.55);
+      --r: 18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      --max: 1100px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      background:
+        radial-gradient(1200px 700px at 20% -10%, rgba(209,154,42,.18), transparent 65%),
+        radial-gradient(900px 600px at 90% 0%, rgba(177,59,46,.14), transparent 60%),
+        linear-gradient(180deg, var(--bg), #06070a 92%);
+      color:var(--text);
+    }
+    .wrap{max-width:var(--max); margin:0 auto; padding:18px}
+    header{
+      border:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+      padding: 14px 16px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .brand{display:flex; align-items:center; gap:12px; min-width:0;}
+    .logo{
+      width:44px; height:44px;
+      border-radius: 12px;
+      border:1px solid var(--line);
+      background:
+        linear-gradient(180deg, rgba(209,154,42,.25), rgba(0,0,0,.15)),
+        radial-gradient(16px 16px at 30% 30%, rgba(255,255,255,.22), transparent 60%);
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.35);
+      flex:0 0 auto;
+    }
+    h1{
+      margin:0;
+      font-size:14px;
+      letter-spacing:.8px;
+      text-transform:uppercase;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .sub{
+      margin-top:6px;
+      font-size:12px;
+      color:rgba(231,234,238,.72);
+      letter-spacing:.4px;
+      font-family:var(--mono);
+    }
+    nav{
+      display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end;
+      font-family:var(--mono);
+      font-size:12px;
+      color:var(--muted);
+    }
+    nav a{
+      color:var(--muted);
+      text-decoration:none;
+      padding:10px 12px;
+      border-radius:999px;
+      border:1px solid transparent;
+      background: rgba(255,255,255,.02);
+    }
+    nav a:hover{
+      border-color: rgba(209,154,42,.35);
+      color: var(--text);
+      background: rgba(209,154,42,.10);
+    }
+
+    .grid{
+      margin-top: 14px;
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap:14px;
+    }
+    .card{
+      border:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .hd{
+      padding:12px 14px;
+      border-bottom:1px solid var(--line);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .hd h2{
+      margin:0;
+      font-size:13px;
+      font-family:var(--mono);
+      letter-spacing:.7px;
+      text-transform:uppercase;
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      font-family:var(--mono);
+      font-size:12px;
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      color:var(--muted);
+      background: rgba(0,0,0,.18);
+      white-space: nowrap;
+    }
+    .pill.ok{border-color: rgba(45,179,111,.35); background: rgba(45,179,111,.10); color: rgba(231,234,238,.92);}
+    .pill.warn{border-color: rgba(177,59,46,.45); background: rgba(177,59,46,.12); color: rgba(231,234,238,.92);}
+    .bd{padding:14px}
+
+    textarea{
+      width:100%;
+      min-height: 160px;
+      resize: vertical;
+      padding:12px 12px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.22);
+      color:var(--text);
+      outline:none;
+      font-size:14px;
+      line-height:1.45;
+    }
+    textarea:focus{
+      border-color: rgba(209,154,42,.45);
+      box-shadow: 0 0 0 4px rgba(209,154,42,.12);
+    }
+
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:12px}
+    .btn{
+      border:none;
+      border-radius:14px;
+      padding:12px 14px;
+      font-family:var(--mono);
+      letter-spacing:.6px;
+      text-transform:uppercase;
+      font-size:12px;
+      cursor:pointer;
+      transition:.18s ease;
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      white-space:nowrap;
+    }
+    .btn.primary{
+      background: linear-gradient(180deg, rgba(209,154,42,1), rgba(209,154,42,.86));
+      color:#151515;
+    }
+    .btn.ghost{
+      background: rgba(255,255,255,.03);
+      border:1px solid var(--line);
+      color: var(--text);
+    }
+    .btn:disabled{opacity:.6; cursor:not-allowed; transform:none;}
+    .btn:hover{transform: translateY(-1px)}
+
+    .hint{
+      color: rgba(231,234,238,.70);
+      font-size:12px;
+      font-family: var(--mono);
+    }
+
+    .out{display:none; margin-top:12px}
+    .out.show{display:block}
+    .lead{margin:0 0 10px; font-weight:800; letter-spacing:.2px;}
+    .bullets{display:grid; gap:10px}
+    .bullet{
+      display:flex; gap:12px; align-items:flex-start;
+      padding:12px;
+      border-radius:16px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+    }
+    .ico{
+      width:34px; height:34px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      display:flex; align-items:center; justify-content:center;
+      font-family: var(--mono);
+      color: rgba(231,234,238,.88);
+      flex: 0 0 auto;
+    }
+    .bullet strong{
+      display:block;
+      font-family: var(--mono);
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.7px;
+      color: rgba(231,234,238,.86);
+    }
+    .bullet span{
+      display:block;
+      margin-top:6px;
+      color: rgba(231,234,238,.78);
+      line-height:1.45;
+      font-size:14px;
+      white-space: pre-wrap;
+    }
+
+    .note{
+      margin-top:12px;
+      border-left:4px solid rgba(177,59,46,.55);
+      padding:10px 12px;
+      background: rgba(177,59,46,.10);
+      border-radius:14px;
+      color: rgba(231,234,238,.86);
+      font-size:12px;
+      line-height:1.55;
+      font-family: var(--mono);
+    }
+
+    .examples{margin-top:12px; display:grid; gap:10px}
+    .ex{
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      border-radius:16px;
+      padding:12px;
+      cursor:pointer;
+      transition:.15s ease;
+    }
+    .ex:hover{transform: translateY(-1px); border-color: rgba(209,154,42,.35)}
+    .ex strong{
+      display:block;
+      font-family: var(--mono);
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.7px;
+      color: rgba(231,234,238,.86);
+    }
+    .ex span{display:block; margin-top:6px; color: rgba(231,234,238,.70); font-size:13px; line-height:1.35}
+
+    footer{
+      margin-top: 14px;
+      color: rgba(231,234,238,.62);
+      font-family: var(--mono);
+      font-size: 12px;
+      text-align:center;
+      padding:12px;
+    }
+
+    @media (max-width: 940px){
+      .grid{grid-template-columns: 1fr}
+      nav{justify-content:flex-start}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>DOWNUNDER CUSTOMS &amp; IMPORTS — Car Hunter</h1>
+          <div class="sub">Tell us what yer chasing. We’ll point you at the right rigs and the traps to avoid.</div>
+        </div>
+      </div>
+      <nav aria-label="navigation">
+        <a href="index.html">Home</a>
+        <a href="index.html#shipment">Current Shipment</a>
+        <a href="compliance.html">Compliance</a>
+        <a href="#hunter">Car Hunter</a>
+        <a href="index.html#contact">Contact</a>
+      </nav>
+    </header>
+
+    <div class="grid" id="hunter">
+      <section class="card">
+        <div class="hd">
+          <h2>Tell us what yer chasing</h2>
+          <span class="pill" id="modePill">AI: via Supabase Edge Function</span>
+        </div>
+        <div class="bd">
+          <textarea id="prompt" placeholder='Be specific, mate. Example: "I want a 1978 Chevy pickup, short bed, minimal rust, under $15k USD"'></textarea>
+
+          <div class="row">
+            <button class="btn primary" id="huntBtn">Hunt It Down</button>
+            <button class="btn ghost" id="clearBtn" type="button">Clear</button>
+            <span class="hint" id="hint">If the internet’s down, you’ll get a blunt message instead of a broken page.</span>
+          </div>
+
+          <div class="row" style="margin-top:10px">
+            <span class="pill warn" id="statusPill" style="display:none;"></span>
+          </div>
+
+          <div class="out" id="out">
+            <p class="lead">Righto, here’s what we’d look for:</p>
+            <div class="bullets">
+              <div class="bullet">
+                <div class="ico">🧰</div>
+                <div>
+                  <strong>Ideal specs</strong>
+                  <span id="specs">—</span>
+                </div>
+              </div>
+              <div class="bullet">
+                <div class="ico">🗺</div>
+                <div>
+                  <strong>Where to find it</strong>
+                  <span id="where">—</span>
+                </div>
+              </div>
+              <div class="bullet">
+                <div class="ico">💸</div>
+                <div>
+                  <strong>Expected price</strong>
+                  <span id="price">—</span>
+                </div>
+              </div>
+              <div class="bullet">
+                <div class="ico">📎</div>
+                <div>
+                  <strong>Compliance considerations</strong>
+                  <span id="compliance">—</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="note">
+              This is pub-talk guidance — not a quote. If you want it real, send the exact make/model/year + photos + VIN and we’ll do it properly.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="card">
+        <div class="hd">
+          <h2>Quick examples</h2>
+          <span class="pill">Click to load</span>
+        </div>
+        <div class="bd">
+          <div class="examples">
+            <div class="ex" data-ex='I want a 1978 Chevy pickup, short bed, minimal rust, under $15k USD. Mostly stock.'>
+              <strong>’78 Chevy pickup</strong>
+              <span>Short bed, minimal rust, under $15k USD, mostly stock.</span>
+            </div>
+            <div class="ex" data-ex='Chasing a 1995 Mustang GT, manual, clean title, no structural damage, budget $12k–$18k USD.'>
+              <strong>’95 Mustang GT</strong>
+              <span>Manual, clean title, no structural damage, $12k–$18k USD.</span>
+            </div>
+            <div class="ex" data-ex='Need a 1969 Corvette driver, not a trailer queen. Solid frame, tidy interior, budget $35k USD.'>
+              <strong>’69 Corvette driver</strong>
+              <span>Solid frame, tidy interior, $35k USD, not a show car.</span>
+            </div>
+            <div class="ex" data-ex='Looking for a 1986 Ford F-100 (or F-150 if easier), AC preferred, minimal rust, under $20k USD.'>
+              <strong>’86 Ford truck</strong>
+              <span>AC preferred, minimal rust, under $20k USD.</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer>Based in Newcastle, NSW. Dealing in American steel since 2008.</footer>
+  </div>
+
+  <script>
+    // -------------------------
+    // Supabase client
+    // -------------------------
+    const SUPABASE_URL = "https://bzaeeojqdnyybdalwkrt.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_vtBRUNLp6ZQLLm8l-mgv8w_5q3fXc5G";
+
+    const supabase = (window.supabase && window.supabase.createClient)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+      : null;
+
+    // Must match your Edge Function name exactly
+    const FUNCTION_NAME = "car-hunter";
+
+    // -------------------------
+    // UI helpers
+    // -------------------------
+    const $ = (id) => document.getElementById(id);
+    const promptEl = $("prompt");
+    const outEl = $("out");
+    const specsEl = $("specs");
+    const whereEl = $("where");
+    const priceEl = $("price");
+    const compEl = $("compliance");
+    const statusPill = $("statusPill");
+    const modePill = $("modePill");
+
+    function showStatus(msg, ok){
+      statusPill.style.display = "inline-flex";
+      statusPill.textContent = msg;
+      statusPill.classList.remove("ok","warn");
+      statusPill.classList.add(ok ? "ok" : "warn");
+      if (ok) setTimeout(() => { statusPill.style.display = "none"; }, 3500);
+    }
+
+    function setOutputFallback(message){
+      specsEl.textContent = message;
+      whereEl.textContent = "—";
+      priceEl.textContent = "—";
+      compEl.textContent = "—";
+      outEl.classList.add("show");
+    }
+
+    // -------------------------
+    // Call Edge Function (AI)
+    // -------------------------
+    async function hunt(promptText){
+      if (!supabase){
+        setOutputFallback("Can’t reach the brains box — Supabase library didn’t load (offline).");
+        return;
+      }
+
+      try{
+        const { data, error } = await supabase.functions.invoke(FUNCTION_NAME, {
+          body: { prompt: promptText }
+        });
+
+        if (error) throw error;
+        if (!data || typeof data !== "object") throw new Error("Bad response from function");
+
+        specsEl.textContent = data.ideal_specs || "—";
+        whereEl.textContent = data.where_to_find || "—";
+        priceEl.textContent = data.expected_price_usd || "—";
+        compEl.textContent = data.compliance_considerations || "—";
+        outEl.classList.add("show");
+
+        showStatus("Sorted. Here’s the plan.", true);
+      } catch (e){
+        console.warn("Car Hunter failed:", e);
+        setOutputFallback("No joy right now — either no internet, the function isn’t deployed, or CORS is having a whinge. Try again in a tick.");
+        showStatus("Couldn’t reach the function (offline / not deployed / CORS).", false);
+      }
+    }
+
+    // -------------------------
+    // Wire buttons
+    // -------------------------
+    $("huntBtn").addEventListener("click", async () => {
+      const txt = (promptEl.value || "").trim();
+      if (!txt){
+        promptEl.focus();
+        showStatus("Chuck in some detail first, mate.", false);
+        return;
+      }
+
+      const btn = $("huntBtn");
+      const old = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Hunting…";
+
+      await hunt(txt);
+
+      btn.disabled = false;
+      btn.textContent = old;
+    });
+
+    $("clearBtn").addEventListener("click", () => {
+      promptEl.value = "";
+      outEl.classList.remove("show");
+      statusPill.style.display = "none";
+      promptEl.focus();
+    });
+
+    document.querySelectorAll(".ex").forEach(elm => {
+      elm.addEventListener("click", () => {
+        promptEl.value = elm.getAttribute("data-ex") || "";
+        promptEl.focus();
+      });
+    });
+
+    // Initial status
+    if (!supabase){
+      modePill.textContent = "AI: offline (Supabase not loaded)";
+      showStatus("Offline — connect to the internet to use Car Hunter.", false);
+    }
+  </script>
+</body>
+</html>

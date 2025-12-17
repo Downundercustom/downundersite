@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin — Downunder Customs & Imports</title>
+  <meta name="robots" content="noindex,nofollow" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{
+      --bg:#0b0d10;
+      --panel:#10141a;
+      --panel2:#0f1217;
+      --text:#e7eaee;
+      --muted:#a8b0bb;
+      --line:rgba(255,255,255,.08);
+      --accent:#d19a2a;
+      --bad:#b13b2e;
+      --good:#2db36f;
+      --shadow: 0 16px 48px rgba(0,0,0,.55);
+      --r: 16px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      --max: 1100px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      background: radial-gradient(1200px 700px at 20% -10%, rgba(209,154,42,.18), transparent 65%),
+                  radial-gradient(900px 600px at 90% 0%, rgba(177,59,46,.14), transparent 60%),
+                  linear-gradient(180deg, var(--bg), #06070a 90%);
+      color:var(--text);
+    }
+    .wrap{max-width:var(--max); margin:0 auto; padding:18px}
+    header{
+      border:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+      padding: 14px 16px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    h1{margin:0; font-size:14px; letter-spacing:.8px; text-transform:uppercase}
+    h1 span{display:block; margin-top:6px; color:var(--muted); font-family:var(--mono); font-size:12px; text-transform:none}
+    .badge{
+      font-family:var(--mono);
+      font-size:12px;
+      padding:10px 12px;
+      border:1px solid var(--line);
+      border-radius:999px;
+      color:var(--muted);
+      background: rgba(255,255,255,.03);
+    }
+    .grid{
+      margin-top:14px;
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:14px;
+    }
+    .card{
+      border:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .hd{
+      padding: 12px 14px;
+      border-bottom:1px solid var(--line);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .card .hd h2{
+      margin:0;
+      font-size:13px;
+      font-family:var(--mono);
+      letter-spacing:.7px;
+      text-transform:uppercase;
+    }
+    .card .bd{padding:14px}
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .muted{color:var(--muted)}
+    label{
+      display:block;
+      color:var(--muted);
+      font-family:var(--mono);
+      font-size:12px;
+      letter-spacing:.6px;
+      text-transform:uppercase;
+      margin-bottom:6px;
+    }
+    input, select, textarea{
+      width:100%;
+      padding: 12px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,.22);
+      color: var(--text);
+      outline:none;
+      font-size: 14px;
+      transition:.18s ease;
+    }
+    textarea{min-height:110px; resize:vertical}
+    input:focus, select:focus, textarea:focus{
+      border-color: rgba(209,154,42,.45);
+      box-shadow: 0 0 0 4px rgba(209,154,42,.12);
+    }
+    .fields{
+      display:grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap:12px;
+    }
+    .span2{grid-column: 1 / -1}
+    .btn{
+      border:none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: var(--mono);
+      letter-spacing:.6px;
+      text-transform: uppercase;
+      font-size: 12px;
+      cursor:pointer;
+      transition: .18s ease;
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      white-space:nowrap;
+    }
+    .btn.primary{
+      background: linear-gradient(180deg, rgba(209,154,42,1), rgba(209,154,42,.86));
+      color:#151515;
+    }
+    .btn.ghost{
+      background: rgba(255,255,255,.03);
+      border:1px solid var(--line);
+      color: var(--text);
+    }
+    .btn.danger{
+      background: rgba(177,59,46,.15);
+      border:1px solid rgba(177,59,46,.35);
+      color: var(--text);
+    }
+    .btn:hover{transform: translateY(-1px)}
+    .toast{
+      display:none;
+      margin-top:12px;
+      border-radius: 14px;
+      padding: 12px;
+      border:1px solid var(--line);
+      font-family:var(--mono);
+      font-size:12px;
+      color: var(--text);
+      background: rgba(0,0,0,.22);
+    }
+    .toast.show{display:block}
+    table{
+      width:100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td{
+      padding: 10px 8px;
+      border-bottom:1px solid var(--line);
+      vertical-align: top;
+    }
+    th{
+      text-align:left;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing:.6px;
+    }
+    .small{font-family:var(--mono); font-size:12px; color:var(--muted)}
+    .pill{
+      display:inline-block;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      font-family:var(--mono);
+      font-size:12px;
+      color: var(--muted);
+      white-space:nowrap;
+    }
+    .ok{border-color: rgba(45,179,111,.35); background: rgba(45,179,111,.08); color: var(--text)}
+    .warn{border-color: rgba(177,59,46,.35); background: rgba(177,59,46,.10); color: var(--text)}
+    .hide{display:none !important}
+    @media (max-width: 860px){
+      .fields{grid-template-columns: 1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>DOWNUNDER CUSTOMS &amp; IMPORTS — ADMIN
+          <span>Rugged back-office. Add cars, feature them, delete them.</span>
+        </h1>
+      </div>
+      <div class="badge" id="statusBadge">Locked</div>
+    </header>
+
+    <!-- PASSWORD GATE -->
+    <section class="grid" id="gateSection">
+      <div class="card">
+        <div class="hd">
+          <h2>Step 1 — Enter Admin Password</h2>
+          <span class="pill warn">Client-side only</span>
+        </div>
+        <div class="bd">
+          <p class="muted" style="margin-top:0">
+            This password gate is a basic lock. Real database write access is protected by Supabase login (next step).
+          </p>
+          <div class="fields">
+            <div class="span2">
+              <label for="adminPass">Admin Password</label>
+              <input id="adminPass" type="password" placeholder="Enter password" />
+            </div>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn primary" id="unlockBtn">Unlock</button>
+            <span class="small">Tip: don’t share this file publicly.</span>
+          </div>
+          <div class="toast" id="gateToast"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- APP (HIDDEN UNTIL UNLOCKED) -->
+    <section class="grid hide" id="appSection">
+
+      <!-- SUPABASE AUTH -->
+      <div class="card">
+        <div class="hd">
+          <h2>Step 2 — Supabase Login (required to add/delete cars)</h2>
+          <span class="pill" id="authPill">Not signed in</span>
+        </div>
+        <div class="bd">
+          <div class="fields">
+            <div>
+              <label for="email">Email</label>
+              <input id="email" type="email" autocomplete="email" placeholder="you@example.com" />
+            </div>
+            <div>
+              <label for="password">Password</label>
+              <input id="password" type="password" autocomplete="current-password" placeholder="Your password" />
+            </div>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn primary" id="loginBtn">Sign in</button>
+            <button class="btn ghost" id="logoutBtn">Sign out</button>
+            <span class="small">You must be logged in to insert/delete because of RLS.</span>
+          </div>
+          <div class="toast" id="authToast"></div>
+        </div>
+      </div>
+
+      <!-- ADD CAR FORM -->
+      <div class="card">
+        <div class="hd">
+          <h2>Add New Car</h2>
+          <span class="pill" id="fxPill">FX: loading…</span>
+        </div>
+        <div class="bd">
+          <form id="carForm">
+            <div class="fields">
+              <div>
+                <label for="make">Make</label>
+                <input id="make" required placeholder="Ford" />
+              </div>
+              <div>
+                <label for="model">Model</label>
+                <input id="model" required placeholder="Mustang GT" />
+              </div>
+
+              <div>
+                <label for="year">Year (pre-2000)</label>
+                <input id="year" type="number" min="1900" max="1999" required placeholder="1993" />
+              </div>
+              <div>
+                <label for="location">Location (US)</label>
+                <input id="location" placeholder="Houston, TX" />
+              </div>
+
+              <div>
+                <label for="us_price">US Price (USD)</label>
+                <input id="us_price" type="number" min="0" required placeholder="18500" />
+              </div>
+              <div>
+                <label for="aud_price">AUD Price (auto)</label>
+                <input id="aud_price" type="number" min="0" readonly />
+              </div>
+
+              <div>
+                <label for="shipping_status">Shipping Status</label>
+                <select id="shipping_status" required>
+                  <option value="at_port">at_port</option>
+                  <option value="on_water">on_water</option>
+                  <option value="arrived_au">arrived_au</option>
+                  <option value="compliance">compliance</option>
+                </select>
+              </div>
+              <div>
+                <label for="arrival_date">Arrival Date (ETA)</label>
+                <input id="arrival_date" type="date" />
+              </div>
+
+              <div>
+                <label for="drive_type">Drive Type</label>
+                <select id="drive_type" required>
+                  <option value="LHD">LHD</option>
+                  <option value="RHD">RHD</option>
+                </select>
+              </div>
+              <div>
+                <label for="featured">Featured</label>
+                <select id="featured">
+                  <option value="false" selected>false</option>
+                  <option value="true">true</option>
+                </select>
+              </div>
+
+              <div class="span2">
+                <label for="images">Images (URLs) — comma separated</label>
+                <input id="images" placeholder="https://..., https://..." />
+                <div class="small" style="margin-top:8px">
+                  If left blank, a placeholder image URL will be generated automatically.
+                </div>
+              </div>
+
+              <div class="span2">
+                <label for="description">Description</label>
+                <textarea id="description" placeholder="Condition, history, specs…"></textarea>
+              </div>
+
+              <div>
+                <label for="vin">VIN</label>
+                <input id="vin" placeholder="(optional)" />
+              </div>
+              <div>
+                <label for="compliance_notes">Compliance Notes</label>
+                <input id="compliance_notes" placeholder="(optional)" />
+              </div>
+
+              <div class="span2">
+                <button class="btn primary" type="submit">Add Car</button>
+                <button class="btn ghost" type="button" id="resetCarForm">Reset</button>
+                <span class="small" id="insertHint" style="margin-left:8px">Sign in first, then add cars.</span>
+              </div>
+            </div>
+
+            <div class="toast" id="carToast"></div>
+          </form>
+        </div>
+      </div>
+
+      <!-- EXISTING CARS TABLE -->
+      <div class="card">
+        <div class="hd">
+          <h2>Existing Cars</h2>
+          <div class="row">
+            <button class="btn ghost" id="refreshBtn">Refresh</button>
+            <span class="pill" id="carsCount">0</span>
+          </div>
+        </div>
+        <div class="bd" style="overflow:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Created</th>
+                <th>Car</th>
+                <th>USD</th>
+                <th>AUD</th>
+                <th>Status</th>
+                <th>Featured</th>
+                <th>ETA</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="carsTbody">
+              <tr><td colspan="8" class="muted">Loading…</td></tr>
+            </tbody>
+          </table>
+          <div class="toast" id="listToast"></div>
+        </div>
+      </div>
+
+    </section>
+  </div>
+
+  <script>
+    // =========================
+    // CONFIG (your details)
+    // =========================
+    const SUPABASE_URL = "https://bzaeeojqdnyybdalwkrt.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_vtBRUNLp6ZQLLm8l-mgv8w_5q3fXc5G";
+
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    // =========================
+    // HARDCODED PASSWORD GATE
+    // =========================
+    // Change this to whatever you want:
+    const ADMIN_PASSWORD = "Kamikaze@090";
+
+    const gateSection = document.getElementById("gateSection");
+    const appSection  = document.getElementById("appSection");
+    const statusBadge = document.getElementById("statusBadge");
+    const gateToast   = document.getElementById("gateToast");
+
+    document.getElementById("unlockBtn").addEventListener("click", () => {
+      const entered = document.getElementById("adminPass").value;
+      if (entered !== ADMIN_PASSWORD) {
+        showToast(gateToast, "Wrong password.", false);
+        return;
+      }
+      gateSection.classList.add("hide");
+      appSection.classList.remove("hide");
+      statusBadge.textContent = "Unlocked (local)";
+      statusBadge.style.color = "var(--text)";
+      statusBadge.style.borderColor = "rgba(45,179,111,.35)";
+      statusBadge.style.background = "rgba(45,179,111,.08)";
+    });
+
+    // =========================
+    // AUTH
+    // =========================
+    const authToast = document.getElementById("authToast");
+    const authPill  = document.getElementById("authPill");
+    const loginBtn  = document.getElementById("loginBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    loginBtn.addEventListener("click", async () => {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      if (!email || !password) {
+        showToast(authToast, "Enter email + password.", false);
+        return;
+      }
+
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        console.error(error);
+        showToast(authToast, "Login failed. Check details.", false);
+        return;
+      }
+      showToast(authToast, "Signed in.", true);
+      await refreshAuthState();
+      await loadCars();
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+      const { error } = await supabase.auth.signOut();
+      if (error) {
+        console.error(error);
+        showToast(authToast, "Sign out failed.", false);
+        return;
+      }
+      showToast(authToast, "Signed out.", true);
+      await refreshAuthState();
+      await loadCars();
+    });
+
+    async function refreshAuthState() {
+      const { data } = await supabase.auth.getSession();
+      const session = data?.session;
+
+      if (session?.user?.email) {
+        authPill.textContent = "Signed in: " + session.user.email;
+        authPill.classList.add("ok");
+        authPill.classList.remove("warn");
+      } else {
+        authPill.textContent = "Not signed in";
+        authPill.classList.remove("ok");
+        authPill.classList.add("warn");
+      }
+    }
+
+    // =========================
+    // FX RATE + AUD CALC
+    // =========================
+    const fxPill = document.getElementById("fxPill");
+    let fxRate = null;
+
+    async function loadFxRate() {
+      const { data, error } = await supabase
+        .from("fx_rates")
+        .select("usd_to_aud")
+        .eq("active", true)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (error) {
+        console.warn("FX load error:", error);
+        fxPill.textContent = "FX: not loaded";
+        fxPill.classList.add("warn");
+        return;
+      }
+
+      fxRate = data?.usd_to_aud ? Number(data.usd_to_aud) : null;
+
+      if (!fxRate) {
+        fxPill.textContent = "FX: missing";
+        fxPill.classList.add("warn");
+      } else {
+        fxPill.textContent = "FX: 1 USD = " + fxRate.toFixed(4) + " AUD";
+        fxPill.classList.add("ok");
+      }
+
+      recalcAud();
+    }
+
+    function recalcAud() {
+      const usd = Number(document.getElementById("us_price").value || 0);
+      const audField = document.getElementById("aud_price");
+      if (!fxRate || !usd) {
+        audField.value = "";
+        return;
+      }
+      audField.value = Math.round(usd * fxRate);
+    }
+
+    document.getElementById("us_price").addEventListener("input", recalcAud);
+
+    // =========================
+    // CAR INSERT
+    // =========================
+    const carForm = document.getElementById("carForm");
+    const carToast = document.getElementById("carToast");
+
+    document.getElementById("resetCarForm").addEventListener("click", () => {
+      carForm.reset();
+      document.getElementById("aud_price").value = "";
+      showToast(carToast, "Reset.", true);
+    });
+
+    carForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      // Must be signed in for RLS insert policy
+      const { data: sessData } = await supabase.auth.getSession();
+      if (!sessData?.session) {
+        showToast(carToast, "You must sign in first (Supabase login).", false);
+        return;
+      }
+
+      const make = v("make");
+      const model = v("model");
+      const year = num("year");
+      const us_price = num("us_price");
+      const aud_price = num("aud_price"); // optional; trigger will also set
+      const location = v("location");
+      const shipping_status = v("shipping_status");
+      const arrival_date = v("arrival_date") || null;
+      const drive_type = v("drive_type");
+      const featured = v("featured") === "true";
+      const description = v("description");
+      const vin = v("vin") || null;
+      const compliance_notes = v("compliance_notes");
+
+      // images: comma list -> array
+      let imagesRaw = v("images");
+      let images = [];
+      if (imagesRaw) {
+        images = imagesRaw.split(",").map(s => s.trim()).filter(Boolean);
+      }
+
+      // Placeholder image if none provided
+      if (images.length === 0) {
+        const label = encodeURIComponent(`${year} ${make} ${model}`);
+        images = [`https://placehold.co/1000x600?text=${label}`];
+      }
+
+      const payload = {
+        make, model, year, us_price,
+        // send aud_price if we have it (nice for UI), but DB trigger also handles it
+        aud_price: Number.isFinite(aud_price) ? aud_price : null,
+        location,
+        shipping_status,
+        arrival_date,
+        featured,
+        images,
+        description,
+        vin,
+        drive_type,
+        compliance_notes
+      };
+
+      const { error } = await supabase.from("cars").insert([payload]);
+      if (error) {
+        console.error(error);
+        showToast(carToast, "Insert failed. Check console + RLS/login.", false);
+        return;
+      }
+
+      showToast(carToast, "Car added.", true);
+      carForm.reset();
+      document.getElementById("aud_price").value = "";
+      await loadCars();
+    });
+
+    // =========================
+    // LIST + DELETE
+    // =========================
+    const carsTbody = document.getElementById("carsTbody");
+    const carsCount = document.getElementById("carsCount");
+    const listToast = document.getElementById("listToast");
+
+    document.getElementById("refreshBtn").addEventListener("click", loadCars);
+
+    async function loadCars() {
+      carsTbody.innerHTML = `<tr><td colspan="8" class="muted">Loading…</td></tr>`;
+
+      const { data, error } = await supabase
+        .from("cars")
+        .select("id, created_at, make, model, year, us_price, aud_price, shipping_status, featured, arrival_date")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        console.error(error);
+        carsTbody.innerHTML = `<tr><td colspan="8" class="muted">Could not load cars (check console).</td></tr>`;
+        showToast(listToast, "Load failed. Likely RLS/auth if you changed policies.", false);
+        return;
+      }
+
+      carsCount.textContent = String(data.length);
+
+      if (!data.length) {
+        carsTbody.innerHTML = `<tr><td colspan="8" class="muted">No cars yet.</td></tr>`;
+        return;
+      }
+
+      carsTbody.innerHTML = data.map(rowToHtml).join("");
+
+      // Attach delete handlers
+      document.querySelectorAll("[data-del-id]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-del-id");
+          await deleteCar(id);
+        });
+      });
+    }
+
+    function rowToHtml(r) {
+      const created = new Date(r.created_at).toLocaleString("en-AU");
+      const car = `${r.year} ${escapeHtml(r.make)} ${escapeHtml(r.model)}`;
+      const usd = r.us_price != null ? `USD $${Number(r.us_price).toLocaleString()}` : "—";
+      const aud = r.aud_price != null ? `AUD $${Number(r.aud_price).toLocaleString()}` : "—";
+      const eta = r.arrival_date ? new Date(r.arrival_date + "T00:00:00").toLocaleDateString("en-AU") : "—";
+      const feat = r.featured ? `<span class="pill ok">true</span>` : `<span class="pill">false</span>`;
+      const status = `<span class="pill">${escapeHtml(r.shipping_status)}</span>`;
+      return `
+        <tr>
+          <td class="small">${created}</td>
+          <td>${car}</td>
+          <td>${usd}</td>
+          <td>${aud}</td>
+          <td>${status}</td>
+          <td>${feat}</td>
+          <td>${eta}</td>
+          <td>
+            <button class="btn danger" type="button" data-del-id="${r.id}">Delete</button>
+          </td>
+        </tr>
+      `;
+    }
+
+    async function deleteCar(id) {
+      // Must be signed in for RLS delete policy
+      const { data: sessData } = await supabase.auth.getSession();
+      if (!sessData?.session) {
+        showToast(listToast, "You must sign in to delete (Supabase login).", false);
+        return;
+      }
+
+      if (!confirm("Delete this car? This cannot be undone.")) return;
+
+      const { error } = await supabase.from("cars").delete().eq("id", id);
+      if (error) {
+        console.error(error);
+        showToast(listToast, "Delete failed. Check console + RLS/owner_id.", false);
+        return;
+      }
+
+      showToast(listToast, "Deleted.", true);
+      await loadCars();
+    }
+
+    // =========================
+    // HELPERS
+    // =========================
+    function v(id){ return (document.getElementById(id).value || "").trim(); }
+    function num(id){
+      const n = Number((document.getElementById(id).value || "").trim());
+      return Number.isFinite(n) ? n : null;
+    }
+    function showToast(el, msg, ok){
+      el.textContent = msg;
+      el.classList.add("show");
+      el.style.borderColor = ok ? "rgba(45,179,111,.35)" : "rgba(177,59,46,.45)";
+      el.style.background = ok ? "rgba(45,179,111,.08)" : "rgba(177,59,46,.10)";
+      setTimeout(() => el.classList.remove("show"), 4500);
+    }
+    function escapeHtml(str){
+      return String(str ?? "")
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    // =========================
+    // INIT
+    // =========================
+    (async function init(){
+      await refreshAuthState();
+      await loadFxRate();
+      await loadCars();
+    })();
+  </script>
+</body>
+</html>
